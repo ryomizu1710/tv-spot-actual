@@ -191,6 +191,7 @@ export async function generateSharestFiles(
     dayOfWeek: string
     startTime: string
     endTime: string
+    seconds: string
   }>> = {
     kanto: [],
     kansai: [],
@@ -223,7 +224,10 @@ export async function generateSharestFiles(
     const hCell = ws[XLSX.utils.encode_cell({ r, c: 7 })]
     const endTime = hCell ? String(hCell.v) : ''
 
-    const rowData = { seqNo, jobNo, station, date, dayOfWeek, startTime, endTime }
+    const iCell = ws[XLSX.utils.encode_cell({ r, c: 8 })]
+    const seconds = iCell ? String(iCell.v) : ''
+
+    const rowData = { seqNo, jobNo, station, date, dayOfWeek, startTime, endTime, seconds }
 
     for (const key of regions) {
       if (REGION_FILTER[key](regionStr)) {
@@ -282,7 +286,7 @@ export async function generateSharestFiles(
         row.endTime,         // J: 終了時間
         '',                  // K: 番組タイトル
         '',                  // L: ジャンル名
-        '',                  // M: 秒数
+        row.seconds,         // M: 秒数（iClimax I列）
         '',                  // N: タイムランク
         '',                  // O: ブランドコード
         '',                  // P: ブランド名
