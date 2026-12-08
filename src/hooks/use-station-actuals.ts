@@ -688,19 +688,20 @@ export function useStationActuals(): StationActualsData | null {
   }, [spots, campaignDataMap, campaignId, selectedRegion, primeShareBasis])
 }
 
-/** prpRating取得（旧データ互換: undefinedの場合individualRatingにフォールバック） */
+/** prpRating取得（15秒換算済み。旧データ互換: undefinedの場合individualRatingにフォールバック） */
 function getPrp(s: SpotRecord): number {
   const v = s.prpRating
-  if (v !== undefined && v !== null && !isNaN(v)) return v
-  // 旧CSV形式ではindividualRatingに個人視聴率が入っている
-  return s.individualRating ?? 0
+  const raw = (v !== undefined && v !== null && !isNaN(v)) ? v : (s.individualRating ?? 0)
+  const len = s.creativeLength ?? 15
+  return raw * (len / 15)
 }
 
-/** tgRating取得（旧データ互換: undefinedの場合0） */
+/** tgRating取得（15秒換算済み。旧データ互換: undefinedの場合0） */
 function getTg(s: SpotRecord): number {
   const v = s.tgRating
-  if (v !== undefined && v !== null && !isNaN(v)) return v
-  return 0
+  const raw = (v !== undefined && v !== null && !isNaN(v)) ? v : 0
+  const len = s.creativeLength ?? 15
+  return raw * (len / 15)
 }
 
 function round1(n: number): number {
